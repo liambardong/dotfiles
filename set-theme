@@ -1,23 +1,29 @@
 #!/bin/zsh
 # Usage: set-theme <theme-family>
-# Switches Ghostty and nvim to use the specified theme family
+# Switches Neovim and Rex to the specified theme family
 
 set -e
 
 DOTFILES="$HOME/dotfiles"
 THEME="$1"
 
+# Family -> Neovim light|Neovim dark|Rex light|Rex dark
+# Neovim names must match installed colorschemes; gruvbox and solarized follow
+# vim.o.background, and nord has no light palette (so light uses default).
+# Rex palettes below are built-in approximations. To use exact Ghostty themes,
+# import them in Rex.app (Settings > Themes > Import Theme) and put their names
+# or IDs here.
 get_theme_config() {
   case "$1" in
-    nightfox)   echo "Dayfox|Terafox|dayfox|terafox" ;;
-    nvim)       echo "Nvim Light|Nvim Dark|nvim-light|nvim-dark" ;;
-    catppuccin) echo "Catppuccin Latte|Catppuccin Mocha|catppuccin-latte|catppuccin-mocha" ;;
-    tokyonight) echo "TokyoNight Day|TokyoNight Night|tokyonight-day|tokyonight-night" ;;
-    gruvbox)    echo "Gruvbox Light|GruvboxDark|gruvbox-light|gruvbox-dark" ;;
-    rose-pine)  echo "Rosé Pine Dawn|Rosé Pine|rose-pine-dawn|rose-pine" ;;
-    solarized)  echo "Solarized Light|Solarized Dark|solarized-light|solarized-dark" ;;
-    nord)       echo "Nord Light|Nord|nord-light|nord" ;;
-    onedark)    echo "Atom One Light|Atom One Dark|onedark-light|onedark-dark" ;;
+    nightfox)   echo "dayfox|terafox|ivory-gallery|ink-meridian" ;;
+    nvim)       echo "default|default|merino-light|merino-dark" ;;
+    catppuccin) echo "catppuccin-latte|catppuccin-mocha|alpine-milk|velvet-dusk" ;;
+    tokyonight) echo "tokyonight-day|tokyonight-night|coastal-linen|midnight-tundra" ;;
+    gruvbox)    echo "gruvbox|gruvbox|sunlit-parchment|roasted-umber" ;;
+    rose-pine)  echo "rose-pine-dawn|rose-pine|peach-veranda|nocturne-rose" ;;
+    solarized)  echo "solarized|solarized|coastal-linen|petrol-lagoon" ;;
+    nord)       echo "default|nord|glacier-mint|polar-aurora" ;;
+    onedark)    echo "onedark-light|onedark-dark|merino-light|basalt-shore" ;;
     *)          echo "" ;;
   esac
 }
@@ -51,30 +57,33 @@ if [[ -z "$CONFIG" ]]; then
   exit 1
 fi
 
-GHOSTTY_LIGHT="${CONFIG%%|*}"; CONFIG="${CONFIG#*|}"
-GHOSTTY_DARK="${CONFIG%%|*}"; CONFIG="${CONFIG#*|}"
-NVIM_LIGHT="${CONFIG%%|*}"
-NVIM_DARK="${CONFIG#*|}"
+NVIM_LIGHT="${CONFIG%%|*}"; CONFIG="${CONFIG#*|}"
+NVIM_DARK="${CONFIG%%|*}"; CONFIG="${CONFIG#*|}"
+REX_LIGHT="${CONFIG%%|*}"
+REX_DARK="${CONFIG#*|}"
 
-# The nvim theme uses Neovim's built-in "default" colorscheme for both modes
-if [[ "$THEME" == "nvim" ]]; then
-  LIGHT_SCHEME="default"
-  DARK_SCHEME="default"
-else
-  LIGHT_SCHEME="$NVIM_LIGHT"
-  DARK_SCHEME="$NVIM_DARK"
-fi
+LIGHT_SCHEME="$NVIM_LIGHT"
+DARK_SCHEME="$NVIM_DARK"
 
 echo "Setting theme to: $THEME"
-echo "  Ghostty: light=$GHOSTTY_LIGHT, dark=$GHOSTTY_DARK"
-echo "  Neovim:  light=$LIGHT_SCHEME, dark=$DARK_SCHEME"
-
-sed -i '' "s/^theme = light:.*,dark:.*/theme = light:$GHOSTTY_LIGHT,dark:$GHOSTTY_DARK/" "$DOTFILES/ghostty/config"
-echo "  ✓ Updated Ghostty config"
+echo "  Neovim: light=$LIGHT_SCHEME, dark=$DARK_SCHEME"
+echo "  Rex:    light=$REX_LIGHT, dark=$REX_DARK"
 
 sed -i '' "s/^local light_scheme = .*/local light_scheme = \"$LIGHT_SCHEME\"/" "$DOTFILES/nvim/lua/plugins/auto-dark-mode.lua"
 sed -i '' "s/^local dark_scheme = .*/local dark_scheme = \"$DARK_SCHEME\"/" "$DOTFILES/nvim/lua/plugins/auto-dark-mode.lua"
 echo "  ✓ Updated Neovim config"
 
+if command -v rex >/dev/null 2>&1; then
+  if rex do client.setting.themes.light.palette "value=$REX_LIGHT" >/dev/null 2>&1 && \
+     rex do client.setting.themes.dark.palette "value=$REX_DARK" >/dev/null 2>&1; then
+    echo "  ✓ Updated Rex themes"
+  else
+    echo "  ! Could not update Rex themes — enable Remote Control in Rex.app"
+    echo "    (Settings > General), or choose them in Settings > Themes."
+  fi
+else
+  echo "  ! rex CLI not found; skipped Rex themes"
+fi
+
 echo ""
-echo "Done! Restart Ghostty and Neovim to apply changes."
+echo "Done! Restart Neovim to apply changes. Rex applies theme changes immediately."

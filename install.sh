@@ -30,8 +30,9 @@ if [ ! -e "$HOME/.zshrc.local" ]; then
     echo "Created $HOME/.zshrc.local from template — edit it for this machine."
 fi
 
-# ghostty
-backup_and_link "$DOTFILES_DIR/ghostty" "$HOME/.config/ghostty"
+# rex
+mkdir -p "$HOME/.config/rex"
+backup_and_link "$DOTFILES_DIR/rex/init.lua" "$HOME/.config/rex/init.lua"
 
 # neovim
 backup_and_link "$DOTFILES_DIR/nvim" "$HOME/.config/nvim"

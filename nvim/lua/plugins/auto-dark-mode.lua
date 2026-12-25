@@ -1,6 +1,6 @@
 -- set-theme rewrites these two lines
-local light_scheme = "onedark-light"
-local dark_scheme = "onedark-dark"
+local light_scheme = "rose-pine-dawn"
+local dark_scheme = "rose-pine"
 
 local function apply(background, scheme)
   vim.o.background = background
@@ -44,6 +44,32 @@ return {
         transparent = true,
       },
     },
+  },
+  {
+    "rose-pine/neovim",
+    name = "rose-pine",
+    lazy = false,
+    priority = 1000,
+    opts = {
+      variant = "auto",
+      styles = { transparency = true },
+    },
+  },
+  {
+    "ellisonleao/gruvbox.nvim",
+    lazy = false,
+    priority = 1000,
+    opts = { transparent = true },
+  },
+  {
+    "ishan9299/nvim-solarized-lua",
+    lazy = false,
+    priority = 1000,
+  },
+  {
+    "shaunsingh/nord.nvim",
+    lazy = false,
+    priority = 1000,
   },
   {
     "f-person/auto-dark-mode.nvim",
